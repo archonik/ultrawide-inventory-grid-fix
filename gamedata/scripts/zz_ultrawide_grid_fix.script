@@ -1,0 +1,7 @@
+local ratio = utils_xml.screen_ratio()
+
+function utils_ui.UICellContainer:SetGridSpecs(size, line)
+	self.grid_size = size or self.grid_size
+	self.grid_line = line or self.grid_line
+	self.cols = math.floor(self.scroll:GetWidth() / (self.grid_size * ratio + self.grid_line))
+end
