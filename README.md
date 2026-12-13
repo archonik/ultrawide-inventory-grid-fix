@@ -23,8 +23,9 @@ depends on it, so it is untouched.
 
 ## Install
 
-Copy `gamedata` into `GAMMA/mods/Ultrawide inventory grid fix` and enable it in MO2 (any position:
-nothing else replaces `SetGridSpecs`).
+Download the newest build from https://github.com/archonik/ultrawide-inventory-grid-fix/releases/latest
+(every merge to main builds one) and install the zip in MO2 with "Install a new mod from an archive". Or copy `gamedata` into `GAMMA/mods/Ultrawide inventory grid fix` by hand.
+Enable it in MO2 at any position: nothing else replaces `SetGridSpecs`.
 
 ## Check
 

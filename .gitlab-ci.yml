@@ -1,0 +1,55 @@
+default:
+  tags: [docker]
+  image: alpine:3.21
+  before_script:
+    - VERSION="d$(echo "${CI_COMMIT_TIMESTAMP%%T*}" | tr - .)-$CI_COMMIT_SHORT_SHA"
+    - ZIP="$CI_PROJECT_NAME-$VERSION.zip"
+
+workflow:
+  rules:
+    - if: $CI_COMMIT_TAG
+      when: never
+    - when: always
+
+check:
+  stage: build
+  script:
+    - apk add --no-cache luajit
+    - luajit test/check.lua gamedata/scripts/zz_ultrawide_grid_fix.script
+
+build:
+  stage: build
+  script:
+    - apk add --no-cache zip
+    - zip -r -X "$ZIP" gamedata
+  artifacts:
+    paths: ["*.zip"]
+
+release:
+  stage: deploy
+  needs: [build, check]
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  script:
+    - apk add --no-cache curl jq
+    - URL="$CI_API_V4_URL/projects/$CI_PROJECT_ID/packages/generic/$CI_PROJECT_NAME/$VERSION/$ZIP"
+    - 'curl --fail-with-body --header "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file "$ZIP" "$URL"'
+    - >
+      jq -n --arg tag "$VERSION" --arg ref "$CI_COMMIT_SHA" --arg name "$CI_PROJECT_TITLE $VERSION"
+      --arg desc "$CI_COMMIT_TITLE" --arg zip "$ZIP" --arg url "$URL" --arg latest "/$CI_PROJECT_NAME.zip"
+      '{tag_name: $tag, ref: $ref, name: $name, description: $desc,
+      assets: {links: [{name: $zip, url: $url, direct_asset_path: $latest, link_type: "package"}]}}'
+      | curl --fail-with-body --header "JOB-TOKEN: $CI_JOB_TOKEN" --header "Content-Type: application/json"
+      --data-binary @- "$CI_API_V4_URL/projects/$CI_PROJECT_ID/releases"
+
+github-release:
+  stage: deploy
+  needs: [build, release]
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $GH_TOKEN
+  variables:
+    GH_REPO: archonik/ultrawide-inventory-grid-fix
+  script:
+    - apk add --no-cache github-cli
+    - for i in $(seq 20); do gh api "repos/$GH_REPO/commits/$CI_COMMIT_SHA" --silent && break; sleep 30; done
+    - gh release create "$VERSION" "$ZIP" --target "$CI_COMMIT_SHA" --title "$CI_PROJECT_TITLE $VERSION" --notes "$CI_COMMIT_TITLE"
