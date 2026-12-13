@@ -1,4 +1,5 @@
 default:
+  tags: [docker]
   image: alpine:3.21
   before_script:
     - VERSION="d$(echo "${CI_COMMIT_TIMESTAMP%%T*}" | tr - .)-$CI_COMMIT_SHORT_SHA"
