@@ -23,9 +23,8 @@ depends on it, so it is untouched.
 
 ## Install
 
-Download the newest build, https://git.bolicek.cz/stalker/ultrawide-inventory-grid-fix/-/releases/permalink/latest/downloads/ultrawide-inventory-grid-fix.zip
-(every merge to main builds a release; the public GitHub copy gets the same zip under Releases), and install it in MO2
-with "Install a new mod from an archive". Or copy `gamedata` into `GAMMA/mods/Ultrawide inventory grid fix` by hand.
+Download the newest build from https://github.com/archonik/ultrawide-inventory-grid-fix/releases/latest
+(every merge to main builds one) and install the zip in MO2 with "Install a new mod from an archive". Or copy `gamedata` into `GAMMA/mods/Ultrawide inventory grid fix` by hand.
 Enable it in MO2 at any position: nothing else replaces `SetGridSpecs`.
 
 ## Check
